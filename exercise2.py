@@ -38,6 +38,19 @@ class SAES_CBC:
         '''
         ciphertext = b''
         #TODO: Your code should go here
+
+        previous_block = self.iv
+
+        for i in range(0, len(plaintext), self.blocksize): #looping through plain text in 2 block bytes
+            block = plaintext[i:i + self.blocksize]
+            xored_block = strxor(block , previous_block)
+
+            encrypted_block = self.block_cipher.encrypt(xored_block)
+
+            ciphertext +=encrypted_block#adding encrypted blcok to the ciphertext
+
+            previous_block = encrypted_block
+        
         return ciphertext
 
     def decrypt(self, ciphertext: bytes) -> bytes:
@@ -51,6 +64,21 @@ class SAES_CBC:
         '''
         plaintext = b''
         #TODO: Your code should go here
+
+        previous_block = self.iv
+
+        for i in range(0, len(ciphertext), self.blocksize):
+
+            block = ciphertext[i:i + self.blocksize] #get current cipher
+            decrypted_block= self.block_cipher.decrypt(block)
+
+            xored_block = strxor(decrypted_block , previous_block) #xor gate done with decrypted and previous block
+
+            plaintext += xored_block #decrypted result added to plaintext
+
+            previous_block = block
+
+
         return plaintext
 
 if __name__ == '__main__':
